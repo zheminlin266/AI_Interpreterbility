@@ -171,7 +171,7 @@ ${articles.map((article, i) => {
   const credit = entry.credit ?? article.credit ?? article.author;
   return `        <li><a href="${route(t, article)}">
           <span class="entry-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-          <h3>${esc(entry.title)}</h3>
+          <h3>${esc(entry.title + (entry.homeTitleNote ?? ''))}</h3>
           <span class="entry-credit">${esc(credit)}</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a></li>`;

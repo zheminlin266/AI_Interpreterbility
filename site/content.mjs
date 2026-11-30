@@ -69,6 +69,7 @@ export const articles = [
     credit: 'Anthropic',
     zh: {
       title: 'Transformer 回路的数学框架',
+      homeTitleNote: '（必读）',
       type: '论文全文译稿',
       description: 'Anthropic 2021 年回路框架全文，含路径展开、QK 和 OV 分解、归纳头、后续勘误和附录。',
       file: 'transformer-circuits-framework-zh.html',
