@@ -1,7 +1,7 @@
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
-import { articles, locales } from '../site/content.mjs';
+import { articles, linearAlgebraPlaylist, locales } from '../site/content.mjs';
 import { tracking, trackingCheckedOn } from '../site/tracking.mjs';
 
 const origin = 'https://aiinterpretability.zhemin.ltd';
@@ -169,14 +169,17 @@ function home(lang) {
     <section id="articles" aria-labelledby="articles-title">
       <h2 id="articles-title">${t.libraryTitle}</h2>
       <ol class="entries">
-${articles.map((article, i) => {
-  const entry = article[lang];
-  const credit = entry.credit ?? article.credit ?? article.author;
-  return `        <li><a href="${route(t, article)}">
+${[linearAlgebraPlaylist, ...articles].map((resource, i) => {
+  const entry = resource[lang];
+  const credit = entry.credit ?? resource.credit ?? resource.author;
+  const title = entry.title + (entry.homeTitleNote ?? '');
+  const { externalUrl } = resource;
+  const linkAttrs = externalUrl ? ` target="_blank" rel="noopener noreferrer" aria-label="${esc(`${title} · ${credit} (${t.opensInNewTab})`)}"` : '';
+  return `        <li><a href="${esc(externalUrl ?? route(t, resource))}"${linkAttrs}>
           <span class="entry-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-          <h3>${esc(entry.title + (entry.homeTitleNote ?? ''))}</h3>
+          <h3>${esc(title)}</h3>
           <span class="entry-credit">${esc(credit)}</span>
-          <span class="entry-arrow" aria-hidden="true">→</span>
+          <span class="entry-arrow" aria-hidden="true">${externalUrl ? '↗' : '→'}</span>
         </a></li>`;
 }).join('\n')}
       </ol>

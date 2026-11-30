@@ -6,7 +6,7 @@ export const locales = {
     lang: 'zh-CN', label: '文', switchLanguage: '切换到英文', prefix: '',
     name: 'AI 可解释性知识库',
     intro: '从一次预测的输入归因，到语言模型内部的因果干预。这里用中英双语整理研究方法、入门材料和原始证据。',
-    library: '文章', libraryTitle: '推荐资料', tracking: '推荐跟踪',
+    library: '文章', libraryTitle: '推荐资料', tracking: '推荐跟踪', opensInNewTab: '在新标签页打开',
     trackingIntro: '按机构和研究者查找追踪入口、研究方向与贡献证据。',
     organizations: '机构', researchers: '研究者',
     trackingDetails: '成果与来源', contributionDetails: '贡献与来源',
@@ -20,7 +20,7 @@ export const locales = {
     lang: 'en', label: 'EN', switchLanguage: 'Switch to Chinese', prefix: '/en',
     name: 'AI Interpretability',
     intro: 'From attributing a prediction to intervening in a language model. A bilingual knowledge base for research methods, getting started, and finding the original evidence.',
-    library: 'Articles', libraryTitle: 'Articles', tracking: 'Research to follow',
+    library: 'Articles', libraryTitle: 'Articles', tracking: 'Research to follow', opensInNewTab: 'opens in a new tab',
     trackingIntro: 'Find research updates, areas of focus, and evidence of contributions by organization or researcher.',
     organizations: 'Organizations', researchers: 'Researchers',
     trackingDetails: 'Research and sources', contributionDetails: 'Contributions and sources',
@@ -30,6 +30,13 @@ export const locales = {
     footer: 'AI Interpretability · Bilingual research knowledge base', readOriginal: 'Read the original on Alignment Forum',
     sourceLabel: 'Original author', sourceDate: 'Original published September 2, 2025',
   },
+};
+
+export const linearAlgebraPlaylist = {
+  externalUrl: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab',
+  credit: 'YouTube',
+  zh: { title: '线性代数的本质（基础）' },
+  en: { title: 'Essence of Linear Algebra (Basics)' },
 };
 
 export const articles = [
