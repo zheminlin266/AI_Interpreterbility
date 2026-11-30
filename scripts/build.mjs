@@ -119,7 +119,10 @@ ${alternateLinks}  <link rel="icon" href="/favicon.png" type="image/png">
     </nav>
   </header>
   ${body}
-  <footer class="site-footer">${esc(t.name)}</footer>
+  <footer class="site-footer">
+    <span>${esc(t.name)}</span>
+    ${article ? '' : '<a class="footer-profile" href="https://zhemin.ltd/">@Zhemin</a>'}
+  </footer>
 </body>
 </html>\n`;
 }
