@@ -89,9 +89,9 @@ for (const [lang, locale] of Object.entries(locales)) {
       assert.ok(firstEntry.includes(`<h3>${title}</h3>`), `${path}: incorrect YouTube playlist title`);
       const circuitsIndex = entries.findIndex(item => item.includes('/articles/transformer-circuits-framework/'));
       const videoEntry = entries[circuitsIndex + 1];
-      const videoTitle = lang === 'zh' ? 'Mechanistic Interpretability（上文视频资料）' : 'Mechanistic Interpretability (Companion Videos)';
-      assert.ok(circuitsIndex >= 0 && videoEntry?.startsWith('<li><a href="https://www.youtube.com/@mechanisticinterpretabilit5092" target="_blank" rel="noopener noreferrer"'), `${path}: companion YouTube channel must follow Transformer Circuits and open in a new tab`);
-      assert.ok(videoEntry.includes(`<h3>${videoTitle}</h3>`), `${path}: incorrect companion YouTube channel title`);
+      const videoTitle = lang === 'zh' ? 'Transformer Circuits [rough early thoughts]（上文视频资料）' : 'Transformer Circuits [rough early thoughts] (Companion Videos)';
+      assert.ok(circuitsIndex >= 0 && videoEntry?.startsWith('<li><a href="https://www.youtube.com/playlist?list=PLoyGOS2WIonajhAVqKUgEMNmeq3nEeM51" target="_blank" rel="noopener noreferrer"'), `${path}: companion YouTube playlist must follow Transformer Circuits and open in a new tab`);
+      assert.ok(videoEntry.includes(`<h3>${videoTitle}</h3>`), `${path}: incorrect companion YouTube playlist title`);
       const section = html.match(/<section id="tracking"[^>]*>([\s\S]*?)<\/section>/)?.[1];
       assert.ok(section?.includes(`<h2 id="tracking-title">${locale.tracking}</h2>`), `${path}: missing tracking section`);
       assert.ok(section.includes(`datetime="${trackingCheckedOn}"`), `${path}: missing verification date`);

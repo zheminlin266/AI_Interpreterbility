@@ -40,10 +40,10 @@ export const linearAlgebraPlaylist = {
 };
 
 export const transformerCircuitsVideos = {
-  externalUrl: 'https://www.youtube.com/@mechanisticinterpretabilit5092',
+  externalUrl: 'https://www.youtube.com/playlist?list=PLoyGOS2WIonajhAVqKUgEMNmeq3nEeM51',
   credit: 'YouTube',
-  zh: { title: 'Mechanistic Interpretability', homeTitleNote: '（上文视频资料）' },
-  en: { title: 'Mechanistic Interpretability', homeTitleNote: ' (Companion Videos)' },
+  zh: { title: 'Transformer Circuits [rough early thoughts]', homeTitleNote: '（上文视频资料）' },
+  en: { title: 'Transformer Circuits [rough early thoughts]', homeTitleNote: ' (Companion Videos)' },
 };
 
 export const articles = [
