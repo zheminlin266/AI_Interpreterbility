@@ -39,6 +39,13 @@ export const linearAlgebraPlaylist = {
   en: { title: 'Essence of Linear Algebra (Basics)' },
 };
 
+export const transformerCircuitsVideos = {
+  externalUrl: 'https://www.youtube.com/@mechanisticinterpretabilit5092',
+  credit: 'YouTube',
+  zh: { title: 'Mechanistic Interpretability', homeTitleNote: '（上文视频资料）' },
+  en: { title: 'Mechanistic Interpretability', homeTitleNote: ' (Companion Videos)' },
+};
+
 export const articles = [
   {
     slug: 'mechanistic-interpretability-research-guide', original, author: 'Neel Nanda', authorUrl,
