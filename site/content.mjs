@@ -39,6 +39,13 @@ export const linearAlgebraPlaylist = {
   en: { title: 'Essence of Linear Algebra (Basics)' },
 };
 
+export const transformerCircuitsVideos = {
+  externalUrl: 'https://www.youtube.com/playlist?list=PLoyGOS2WIonajhAVqKUgEMNmeq3nEeM51',
+  credit: 'YouTube',
+  zh: { title: 'Transformer Circuits [rough early thoughts]', homeTitleNote: '（上文视频资料）' },
+  en: { title: 'Transformer Circuits [rough early thoughts]', homeTitleNote: ' (Companion Videos)' },
+};
+
 export const articles = [
   {
     slug: 'mechanistic-interpretability-research-guide', original, author: 'Neel Nanda', authorUrl,

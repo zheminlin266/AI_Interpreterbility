@@ -1,7 +1,7 @@
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
-import { articles, linearAlgebraPlaylist, locales } from '../site/content.mjs';
+import { articles, linearAlgebraPlaylist, locales, transformerCircuitsVideos } from '../site/content.mjs';
 import { tracking, trackingCheckedOn } from '../site/tracking.mjs';
 
 const origin = 'https://aiinterpretability.zhemin.ltd';
@@ -160,6 +160,11 @@ ${entries.map(entry => {
     </section>`;
 }
 
+const homeResources = [
+  linearAlgebraPlaylist,
+  ...articles.flatMap(article => article.slug === 'transformer-circuits-framework' ? [article, transformerCircuitsVideos] : [article]),
+];
+
 function home(lang) {
   const t = locales[lang];
   return `<main id="main" class="home">
@@ -169,7 +174,7 @@ function home(lang) {
     <section id="articles" aria-labelledby="articles-title">
       <h2 id="articles-title">${t.libraryTitle}</h2>
       <ol class="entries">
-${[linearAlgebraPlaylist, ...articles].map((resource, i) => {
+${homeResources.map((resource, i) => {
   const entry = resource[lang];
   const credit = entry.credit ?? resource.credit ?? resource.author;
   const title = entry.title + (entry.homeTitleNote ?? '');

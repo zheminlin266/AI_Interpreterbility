@@ -82,10 +82,16 @@ for (const [lang, locale] of Object.entries(locales)) {
     const html = await readPage(path, locale);
     if (!article) {
       assert.doesNotMatch(html, /全文译稿|id="(?:reading|outlook)-title"/, `${path}: removed homepage content`);
-      const firstEntry = html.match(/<ol class="entries">\s*(<li>[\s\S]*?<\/li>)/)?.[1];
+      const entries = [...(html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1].matchAll(/<li>[\s\S]*?<\/li>/g) ?? [])].map(([item]) => item);
+      const firstEntry = entries[0];
       const title = lang === 'zh' ? '线性代数的本质（基础）' : 'Essence of Linear Algebra (Basics)';
       assert.ok(firstEntry?.startsWith('<li><a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" target="_blank" rel="noopener noreferrer"'), `${path}: first recommendation must open the YouTube playlist in a new tab`);
       assert.ok(firstEntry.includes(`<h3>${title}</h3>`), `${path}: incorrect YouTube playlist title`);
+      const circuitsIndex = entries.findIndex(item => item.includes('/articles/transformer-circuits-framework/'));
+      const videoEntry = entries[circuitsIndex + 1];
+      const videoTitle = lang === 'zh' ? 'Transformer Circuits [rough early thoughts]（上文视频资料）' : 'Transformer Circuits [rough early thoughts] (Companion Videos)';
+      assert.ok(circuitsIndex >= 0 && videoEntry?.startsWith('<li><a href="https://www.youtube.com/playlist?list=PLoyGOS2WIonajhAVqKUgEMNmeq3nEeM51" target="_blank" rel="noopener noreferrer"'), `${path}: companion YouTube playlist must follow Transformer Circuits and open in a new tab`);
+      assert.ok(videoEntry.includes(`<h3>${videoTitle}</h3>`), `${path}: incorrect companion YouTube playlist title`);
       const section = html.match(/<section id="tracking"[^>]*>([\s\S]*?)<\/section>/)?.[1];
       assert.ok(section?.includes(`<h2 id="tracking-title">${locale.tracking}</h2>`), `${path}: missing tracking section`);
       assert.ok(section.includes(`datetime="${trackingCheckedOn}"`), `${path}: missing verification date`);
