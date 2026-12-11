@@ -12,7 +12,7 @@ const md = new MarkdownIt().use(footnote);
 const origin = 'https://aiinterpretability.zhemin.ltd';
 const pages = new Map();
 const assets = ['favicon.png', 'main.js', 'styles.css'];
-const expected = [...assets];
+const expected = [...assets, 'sitemap.xml', 'robots.txt'];
 for (const [dir, ext] of [['paper-images', '.webp'], ['guide-images', '.svg']]) {
   const names = await readdir(new URL(`../knowledge-base/${dir}/`, import.meta.url), { recursive: true });
   for (const name of names.filter(name => name.endsWith(ext))) {
@@ -171,6 +171,17 @@ for (const [path, html] of pages) {
     if (target.hash) assert.ok(destination.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`), `${path}: missing anchor ${link}`);
   }
 }
+const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
+assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">(?:\s*<url><loc>(?:[^<>&]|&(?:amp|lt|gt|quot);)+<\/loc><\/url>)+\s*<\/urlset>\s*$/);
+const listedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => {
+  const url = md.utils.unescapeAll(loc);
+  assert.equal(new URL(url).href, url, `${url}: not an absolute canonical URL`);
+  return url;
+});
+assert.deepEqual(listedUrls.sort(), [...pages.keys()].map(path => origin + path).sort(), 'sitemap must list every canonical page exactly once');
+const robots = await readFile(new URL('robots.txt', dist), 'utf8');
+assert.ok(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt must point to the canonical sitemap');
+
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 const files = entries.filter(entry => !entry.isDirectory()).map(entry => relative(fileURLToPath(dist), join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
 assert.deepEqual(files.sort(), expected.sort(), 'unexpected deployment files');

@@ -253,12 +253,12 @@ async function articlePage(lang, article, guide) {
   </main>`;
 }
 
-let pageCount = 0;
+const pageUrls = [];
 async function writePage(path, html) {
   const folder = new URL(`.${path}`, dist);
   await mkdir(folder, { recursive: true });
   await writeFile(new URL('index.html', folder), html);
-  pageCount++;
+  pageUrls.push(new URL(path, origin).href);
 }
 
 await rm(dist, { recursive: true, force: true });
@@ -278,4 +278,10 @@ for (const [lang, t] of Object.entries(locales)) {
     }
   }
 }
-console.log(`Built ${pageCount} pages in dist/`);
+await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pageUrls.map(url => `  <url><loc>${esc(url)}</loc></url>`).join('\n')}
+</urlset>
+`);
+await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+console.log(`Built ${pageUrls.length} pages in dist/`);
