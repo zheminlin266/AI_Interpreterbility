@@ -5,6 +5,34 @@ import { articles, linearAlgebraPlaylist, locales, transformerCircuitsVideos } f
 import { tracking, trackingCheckedOn } from '../site/tracking.mjs';
 
 const origin = 'https://aiinterpretability.zhemin.ltd';
+const profileUrl = 'https://www.zhemin.ltd/';
+const personId = `${profileUrl}#person`;
+const homeStructuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${origin}/#website`,
+      url: `${origin}/`,
+      name: locales.zh.name,
+      description: locales.zh.intro,
+      publisher: { '@id': personId },
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: 'Zhemin Lin',
+      alternateName: 'Zhemin',
+      url: profileUrl,
+      sameAs: [
+        'https://x.com/zheminlin',
+        'https://github.com/zheminlin266',
+        'https://www.linkedin.com/in/zhemin-lin-47b721169',
+        'https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713',
+      ],
+    },
+  ],
+}).replace(/</g, '\\u003c');
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 const md = new MarkdownIt().use(footnote);
@@ -102,7 +130,7 @@ function layout(lang, article, body, guide) {
 ${alternateLinks}  <link rel="icon" href="/favicon.png" type="image/png">
   <script src="/main.js"></script>
   <link rel="stylesheet" href="/styles.css">
-</head>
+${article ? '' : `  <script type="application/ld+json">${homeStructuredData}</script>\n`}</head>
 <body>
   <a class="skip" href="#main">${t.skip}</a>
   <header class="topbar">
@@ -121,7 +149,7 @@ ${alternateLinks}  <link rel="icon" href="/favicon.png" type="image/png">
   ${body}
   <footer class="site-footer">
     <span>${esc(t.name)}</span>
-    ${article ? '' : '<a class="footer-profile" href="https://zhemin.ltd/">@Zhemin</a>'}
+    ${article ? '' : `<a class="footer-profile" href="${profileUrl}">@Zhemin</a>`}
   </footer>
 </body>
 </html>\n`;

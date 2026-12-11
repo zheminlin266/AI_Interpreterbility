@@ -81,6 +81,29 @@ for (const [lang, locale] of Object.entries(locales)) {
     const path = locale.prefix + suffix;
     const html = await readPage(path, locale);
     if (!article) {
+      const head = html.split('</head>')[0];
+      const schemas = [...head.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)];
+      assert.equal(schemas.length, 1, path);
+      const schema = JSON.parse(schemas[0][1]);
+      assert.equal(schema['@context'], 'https://schema.org');
+      const [website, person] = schema['@graph'];
+      assert.equal(website['@type'], 'WebSite');
+      assert.equal(website.url, `${origin}/`);
+      assert.deepEqual(website.publisher, { '@id': 'https://www.zhemin.ltd/#person' });
+      assert.deepEqual(person, {
+        '@type': 'Person',
+        '@id': 'https://www.zhemin.ltd/#person',
+        name: 'Zhemin Lin',
+        alternateName: 'Zhemin',
+        url: 'https://www.zhemin.ltd/',
+        sameAs: [
+          'https://x.com/zheminlin',
+          'https://github.com/zheminlin266',
+          'https://www.linkedin.com/in/zhemin-lin-47b721169',
+          'https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713',
+        ],
+      });
+      assert.ok(html.includes('<a class="footer-profile" href="https://www.zhemin.ltd/">@Zhemin</a>'), path);
       assert.doesNotMatch(html, /全文译稿|id="(?:reading|outlook)-title"/, `${path}: removed homepage content`);
       const entries = [...(html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1].matchAll(/<li>[\s\S]*?<\/li>/g) ?? [])].map(([item]) => item);
       const firstEntry = entries[0];
