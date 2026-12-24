@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
-import { articles, locales } from '../site/content.mjs';
+import { articles, frontierArticles, locales } from '../site/content.mjs';
 import { tracking, trackingCheckedOn } from '../site/tracking.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -13,9 +13,9 @@ const origin = 'https://aiinterpretability.zhemin.ltd';
 const pages = new Map();
 const assets = ['favicon.png', 'main.js', 'styles.css'];
 const expected = [...assets, 'sitemap.xml', 'robots.txt'];
-for (const [dir, ext] of [['paper-images', '.webp'], ['guide-images', '.svg']]) {
+for (const [dir, exts] of [['paper-images', ['.webp', '.png', '.svg']], ['guide-images', ['.svg']]]) {
   const names = await readdir(new URL(`../knowledge-base/${dir}/`, import.meta.url), { recursive: true });
-  for (const name of names.filter(name => name.endsWith(ext))) {
+  for (const name of names.filter(name => exts.some(ext => name.endsWith(ext)))) {
     const path = `${dir}/${name.replaceAll('\\', '/')}`;
     assets.push(path);
     expected.push(path);
@@ -76,7 +76,7 @@ async function checkGuides(path, locale, rendered, guides) {
 }
 
 for (const [lang, locale] of Object.entries(locales)) {
-  for (const article of [null, ...articles]) {
+  for (const article of [null, ...articles, ...frontierArticles]) {
     const suffix = article ? `/articles/${article.slug}/` : '/';
     const path = locale.prefix + suffix;
     const html = await readPage(path, locale);
@@ -105,7 +105,13 @@ for (const [lang, locale] of Object.entries(locales)) {
       });
       assert.ok(html.includes('<a class="footer-profile" href="https://www.zhemin.ltd/">@Zhemin</a>'), path);
       assert.doesNotMatch(html, /全文译稿|id="(?:reading|outlook)-title"/, `${path}: removed homepage content`);
-      const entries = [...(html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1].matchAll(/<li>[\s\S]*?<\/li>/g) ?? [])].map(([item]) => item);
+      const articlesSection = html.match(/<section id="articles"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(articlesSection, `${path}: missing articles section`);
+      const entries = [...(articlesSection.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1].matchAll(/<li>[\s\S]*?<\/li>/g) ?? [])].map(([item]) => item);
+      assert.ok(!entries.some(item => item.includes('/articles/metr-anthropic-alignment-assessment/')), `${path}: frontier article must not appear in articles section`);
+      const frontierSection = html.match(/<section id="frontier"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(frontierSection, `${path}: missing frontier section`);
+      assert.ok(frontierSection.includes(`href="${locale.prefix}/articles/metr-anthropic-alignment-assessment/"`), `${path}: frontier section missing metr-anthropic-alignment-assessment link`);
       const firstEntry = entries[0];
       const title = lang === 'zh' ? '线性代数的本质（基础）' : 'Essence of Linear Algebra (Basics)';
       assert.ok(firstEntry?.startsWith('<li><a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" target="_blank" rel="noopener noreferrer"'), `${path}: first recommendation must open the YouTube playlist in a new tab`);
@@ -137,6 +143,27 @@ for (const [lang, locale] of Object.entries(locales)) {
         if (article[lang].file.endsWith('.html')) {
           assert.equal(rendered?.replace(chapterGuide, ''), source, `${path}: incomplete full translation`);
           await checkGuides(path, locale, rendered, article[lang].guides ?? []);
+          if (article.slug === 'metr-anthropic-alignment-assessment') {
+            assert.ok(html.includes('机器辅助'), `${path}: missing translation disclosure`);
+            for (const id of [
+              'summary-of-important-background-context',
+              'important-context-for-understanding-misalignment-in-anthropics-models',
+              'the-most-severe-misaligned-behaviors-we-observed',
+              'analysis-of-whether-the-worst-observed-behavior-underestimates-the-plausible-worst-case',
+              'subjective-assessment-of-plausible-worst-case-misalignment-in-anthropic-models',
+              'appendix-h-process-disclosures',
+            ]) {
+              assert.ok(headings.includes(id), `${path}: missing original section ${id}`);
+            }
+            assert.equal([...source.matchAll(/<img\b/g)].length, 112, `${path}: missing figures`);
+            assert.equal([...source.matchAll(/<table\b/g)].length, 25, `${path}: missing tables`);
+            assert.ok([...source.matchAll(/<aside class="margin-note"/g)].length >= 70, `${path}: missing margin notes`);
+            assert.equal([...source.matchAll(/<li id="fn:/g)].length, 356, `${path}: missing footnotes`);
+            assert.doesNotMatch(source, /<(?:script|iframe|object|embed|form|link|meta)\b|\son\w+\s*=|(?:href|src)="\s*(?:javascript|vbscript|data):|ZXQ\s*\d+\s*QXZ/i, `${path}: unexpected imported markup`);
+            assert.ok(html.includes('article-layout--annotated'), `${path}: missing annotated layout class`);
+            assert.ok(html.includes(`class="back" href="${locale.prefix}/#frontier"`), `${path}: missing return link to #frontier`);
+            continue;
+          }
           const primer = article.slug === 'transformer-inner-workings-primer';
           assert.ok(html.includes('机器辅助全文翻译'), `${path}: missing translation disclosure`);
           for (const id of primer ? ['S1', 'S7', 'bib', 'A1', 'A4'] : ['summary-of-results', 'related-work', 'appendices', 'paper-references']) {

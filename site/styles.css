@@ -224,7 +224,130 @@ html:has(.article-layout) { scroll-behavior: smooth; }
 .prose th { background: var(--soft); }
 .prose th:first-child { width: 22%; }
 .prose tbody tr:last-child td { border-bottom: 0; }
-.footnotes { color: var(--muted); font-size: var(--text-small); }
+.prose::after { content: ""; display: block; clear: both; }
+.prose figure { margin: 1.5rem 0; }
+.prose figure img { border-radius: 4px; }
+.prose figure figcaption { margin-top: .55rem; font-size: var(--text-note); line-height: 1.55; color: var(--muted); text-align: center; }
+
+.prose .pdf-download { margin-block: 0 1.25rem; }
+.prose .pdf-download a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color .15s ease-out, border-color .15s ease-out;
+}
+.prose .pdf-download a:is(:hover, :focus-visible) {
+  border-color: var(--link);
+  color: var(--link);
+}
+.prose .assessment-statements {
+  margin-block: 1rem 1.5rem;
+  padding: .95rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.6;
+}
+.prose .assessment-statements p { margin-bottom: .5rem; }
+.prose .assessment-statements p:last-child { margin-bottom: 0; }
+.prose code.agent-reasoning {
+  padding: .08em .3em;
+  border-radius: .25rem;
+  background: light-dark(rgba(55, 88, 173, .08), rgba(130, 170, 255, .14));
+  color: light-dark(#2a4696, #a8c5ff);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prose table.aef-checklist { min-width: 36rem; }
+.prose table.aef-checklist th:first-child { width: auto; }
+.prose table.aef-checklist td { font-size: var(--text-note); }
+
+.margin-note {
+  font-size: var(--text-note);
+  line-height: 1.55;
+  color: var(--muted);
+  transition: color .15s ease-out;
+}
+.margin-note:is(:hover, :focus-within) { color: var(--ink); }
+.margin-note p { margin: 0; }
+.margin-note p + p { margin-top: .35rem; }
+.margin-note-label {
+  display: inline-block;
+  margin-bottom: .25rem;
+  padding: .08rem .38rem;
+  border-radius: .25rem;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.4;
+  background: light-dark(#eef1f5, #2a2f36);
+  color: light-dark(#42526b, #b6c2d2);
+}
+.margin-note[data-kind="viewpoint"] .margin-note-label {
+  background: light-dark(#f2eef8, #30283c);
+  color: light-dark(#5b3d8a, #cbb3ef);
+}
+.margin-note[data-kind="fact"] .margin-note-label {
+  background: light-dark(#ebf4ee, #203126);
+  color: light-dark(#256440, #95d3ae);
+}
+.margin-note[data-kind="figure"] .margin-note-label {
+  background: light-dark(#eaf2fb, #1e2d3f);
+  color: light-dark(#1d5c9a, #96c5f5);
+}
+.margin-note[data-kind="context"] .margin-note-label {
+  background: light-dark(#f9f1e4, #362c1e);
+  color: light-dark(#7e5316, #e2be82);
+}
+
+@media (min-width: 1280px) {
+  .article-layout--annotated .toc-nav {
+    max-height: min(calc(100vh - 260px), 560px);
+  }
+}
+@media (min-width: 1360px) {
+  .prose .margin-note {
+    float: right;
+    clear: right;
+    width: 14.5rem;
+    margin: .15rem -16.5rem 1rem 1.5rem;
+    padding-top: .4rem;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 1359px) {
+  .prose .margin-note {
+    float: none;
+    margin: .85rem 0 1rem;
+    padding: .6rem .85rem;
+    border-inline-start: 2px solid var(--line);
+    border-radius: 0 .375rem .375rem 0;
+    background: var(--soft);
+  }
+}
+
+.footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-note);
+  line-height: 1.6;
+}
+.footnotes ol { padding-left: 1.6rem; }
+.footnotes li + li { margin-top: .55rem; }
+.footnotes .reversefootnote, .footnotes .footnote-backref { text-decoration: none; margin-left: .25rem; }
 .site-footer {
   display: flex;
   flex-wrap: wrap;
