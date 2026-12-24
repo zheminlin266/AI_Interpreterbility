@@ -131,7 +131,7 @@ export const frontierArticles = [
       title: 'Anthropic 模型合理最坏情形失调独立评估',
       credit: 'METR',
       type: '前沿报告全译与精读批注',
-      description: 'METR 对 Anthropic 前沿模型开展的独立对齐评估报告全文中文译稿，含全部 99 张原图、25 张表格、356 条脚注，并在左侧留白处提供关键观点、事实边界与读图批注。',
+      description: 'METR 对 Anthropic 前沿模型开展的独立对齐评估报告全文中文译稿，含全部 99 张原图、25 张表格、356 条脚注，并在右侧留白处提供关键观点、事实边界与读图批注。',
       file: 'metr-anthropic-alignment-assessment-zh.html',
       sourceDate: '原文发表于 2026 年 12 月 22 日',
       readOriginal: '在 METR 阅读英文原文',

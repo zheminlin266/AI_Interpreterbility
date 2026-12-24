@@ -312,23 +312,16 @@ html:has(.article-layout) { scroll-behavior: smooth; }
 }
 
 @media (min-width: 1280px) {
-  .article-layout--annotated .toc {
-    left: auto;
-    right: max(24px, 50% - 735px);
-  }
   .article-layout--annotated .toc-nav {
     max-height: min(calc(100vh - 260px), 560px);
-  }
-  .article-layout--annotated .toc-nav[inert] {
-    transform: translateX(6px);
   }
 }
 @media (min-width: 1360px) {
   .prose .margin-note {
-    float: left;
-    clear: left;
+    float: right;
+    clear: right;
     width: 14.5rem;
-    margin: .15rem 1.5rem 1rem -16.5rem;
+    margin: .15rem -16.5rem 1rem 1.5rem;
     padding-top: .4rem;
     border-top: 1px solid var(--line);
   }
