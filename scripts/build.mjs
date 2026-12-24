@@ -1,7 +1,7 @@
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
-import { articles, linearAlgebraPlaylist, locales, transformerCircuitsVideos } from '../site/content.mjs';
+import { articles, frontierArticles, linearAlgebraPlaylist, locales, transformerCircuitsVideos } from '../site/content.mjs';
 import { tracking, trackingCheckedOn } from '../site/tracking.mjs';
 
 const origin = 'https://aiinterpretability.zhemin.ltd';
@@ -137,6 +137,7 @@ ${article ? '' : `  <script type="application/ld+json">${homeStructuredData}</sc
     <nav class="topbar-inner" aria-label="${t.nav}">
       <a class="brand" href="${route(t)}">${mark}<span>${t.name}</span></a>
       <a class="nav-library" href="${route(t)}#articles">${t.library}</a>
+      <a class="nav-library" href="${route(t)}#frontier">${t.frontier}</a>
       ${guide ? '' : `<a class="language-button" href="${route(alternate, article)}" hreflang="${alternate.lang}" aria-label="${t.switchLanguage}"><span lang="${alternate.lang}">${alternate.label}</span></a>`}
       <button class="theme" type="button" aria-label="${t.theme}" title="${t.theme}" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -193,6 +194,27 @@ const homeResources = [
   ...articles.flatMap(article => article.slug === 'transformer-circuits-framework' ? [article, transformerCircuitsVideos] : [article]),
 ];
 
+function frontierSection(lang) {
+  const t = locales[lang];
+  const list = frontierArticles.length ? `\n      <ol class="entries">
+${frontierArticles.map((resource, i) => {
+  const entry = resource[lang];
+  const credit = entry.credit ?? resource.credit ?? resource.author;
+  const title = entry.title + (entry.homeTitleNote ?? '');
+  return `        <li><a href="${esc(route(t, resource))}">
+          <span class="entry-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <h3>${esc(title)}</h3>
+          <span class="entry-credit">${esc(credit)}</span>
+          <span class="entry-arrow" aria-hidden="true">→</span>
+        </a></li>`;
+}).join('\n')}
+      </ol>` : '';
+  return `<section id="frontier" aria-labelledby="frontier-title">
+      <h2 id="frontier-title">${esc(t.frontierTitle)}</h2>
+      <p class="summary">${esc(t.frontierIntro)}</p>${list}
+    </section>`;
+}
+
 function home(lang) {
   const t = locales[lang];
   return `<main id="main" class="home">
@@ -217,6 +239,7 @@ ${homeResources.map((resource, i) => {
 }).join('\n')}
       </ol>
     </section>
+    ${frontierSection(lang)}
     ${trackingSection(lang)}
   </main>`;
 }
@@ -229,7 +252,7 @@ async function articlePage(lang, article, guide) {
   const { html, headings } = a.file?.endsWith('.html') ? {
     html: source,
     headings: [...source.matchAll(importedHeading)].map(([, level, id, label]) => ({
-      id, level: `h${level}`, text: md.utils.unescapeAll(label.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()),
+      id, level: `h${level}`, text: md.utils.unescapeAll(label.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()),
     })),
   } : source ? renderMarkdown(source, lang) : { html: '', headings: [] };
   const shallowest = Math.min(...headings.map(({ level }) => Number(level[1])));
@@ -238,14 +261,19 @@ async function articlePage(lang, article, guide) {
     <nav class="toc-nav" id="toc-nav" aria-label="${t.toc}">${headings.map(({ id, text, level }) => `<a style="--depth:${Math.min(3, Number(level[1]) - shallowest)}" href="#${esc(id)}">${esc(text)}</a>`).join('')}</nav>
   </aside>` : '';
   const prose = a.guides ? addGuideLinks(t, article, html, a.guides) : html;
-  const backHref = guide ? `${route(t, article)}#${guide.anchor}` : `${route(t)}#articles`;
-  const backLabel = guide ? `返回「${guide.section}」译文` : t.back;
-  return `<main id="main" class="article-layout">
+  const isFrontier = article.section === 'frontier';
+  const hasMarginNotes = prose.includes('class="margin-note"');
+  const backHref = guide ? `${route(t, article)}#${guide.anchor}` : `${route(t)}${isFrontier ? '#frontier' : '#articles'}`;
+  const backLabel = guide ? `返回「${guide.section}」译文` : (isFrontier ? t.backToFrontier : t.back);
+  const publishedDate = article.publishedDate ?? '2025-09-02';
+  const sourceDateText = a.sourceDate ?? t.sourceDate;
+  const readOriginalText = a.readOriginal ?? t.readOriginal;
+  return `<main id="main" class="article-layout${hasMarginNotes ? ' article-layout--annotated' : ''}">
     <article>
       <header class="article-header">
         <a class="back" href="${backHref}"><span aria-hidden="true">←</span> ${esc(backLabel)}</a>
         <h1>${esc(a.title)}</h1>
-        ${!guide && article.original ? `<div class="source"><p>${t.sourceLabel}: <a href="${article.authorUrl}">${esc(article.author)}</a> <span aria-hidden="true">·</span> <time datetime="2025-09-02">${t.sourceDate}</time></p><a href="${article.original}" hreflang="en">${t.readOriginal} <span aria-hidden="true">↗</span></a></div>` : ''}
+        ${!guide && article.original ? `<div class="source"><p>${t.sourceLabel}: <a href="${article.authorUrl}">${esc(article.author)}</a> <span aria-hidden="true">·</span> <time datetime="${esc(publishedDate)}">${esc(sourceDateText)}</time></p><a href="${article.original}" hreflang="en">${esc(readOriginalText)} <span aria-hidden="true">↗</span></a></div>` : ''}
       </header>
       ${toc}
       ${prose ? `<div class="prose">${prose}</div>` : ''}
@@ -271,7 +299,7 @@ for (const dir of ['paper-images', 'guide-images']) {
 }
 for (const [lang, t] of Object.entries(locales)) {
   await writePage(route(t), layout(lang, null, home(lang)));
-  for (const article of articles) {
+  for (const article of [...articles, ...frontierArticles]) {
     await writePage(route(t, article), layout(lang, article, await articlePage(lang, article)));
     for (const guide of article[lang].guides ?? []) {
       await writePage(route(t, article, guide), layout(lang, article, await articlePage(lang, article, guide), guide));
