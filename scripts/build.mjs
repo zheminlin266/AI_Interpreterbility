@@ -221,6 +221,7 @@ function home(lang) {
     <section class="intro" aria-labelledby="site-title">
       <h1 id="site-title">${esc(t.name)}</h1>
     </section>
+    ${frontierSection(lang)}
     <section id="articles" aria-labelledby="articles-title">
       <h2 id="articles-title">${t.libraryTitle}</h2>
       <ol class="entries">
@@ -239,7 +240,6 @@ ${homeResources.map((resource, i) => {
 }).join('\n')}
       </ol>
     </section>
-    ${frontierSection(lang)}
     ${trackingSection(lang)}
   </main>`;
 }
