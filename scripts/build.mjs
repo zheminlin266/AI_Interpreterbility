@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
@@ -110,6 +111,12 @@ function addGuideLinks(locale, article, html, guides) {
   return linked;
 }
 
+const assetVersions = {};
+async function versionAsset(name) {
+  const bytes = await readFile(new URL(`site/${name}`, root));
+  assetVersions[name] = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+}
+
 function layout(lang, article, body, guide) {
   const t = locales[lang];
   const path = route(t, article, guide);
@@ -128,8 +135,8 @@ function layout(lang, article, body, guide) {
   <title>${esc(title)}</title>
   <link rel="canonical" href="${origin}${path}">
 ${alternateLinks}  <link rel="icon" href="/favicon.png" type="image/png">
-  <script src="/main.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/main.js?v=${assetVersions['main.js']}"></script>
+  <link rel="stylesheet" href="/styles.css?v=${assetVersions['styles.css']}">
 ${article ? '' : `  <script type="application/ld+json">${homeStructuredData}</script>\n`}</head>
 <body>
   <a class="skip" href="#main">${t.skip}</a>
@@ -139,7 +146,7 @@ ${article ? '' : `  <script type="application/ld+json">${homeStructuredData}</sc
       <a class="nav-library" href="${route(t)}#articles">${t.library}</a>
       <a class="nav-library" href="${route(t)}#frontier">${t.frontier}</a>
       ${guide ? '' : `<a class="language-button" href="${route(alternate, article)}" hreflang="${alternate.lang}" aria-label="${t.switchLanguage}"><span lang="${alternate.lang}">${alternate.label}</span></a>`}
-      <button class="theme" type="button" aria-label="${t.theme}" title="${t.theme}" hidden>
+      <button class="theme" type="button" aria-label="${t.theme}" title="${t.theme}">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <path class="moon" d="M20.7 14.3A8.7 8.7 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z"/>
           <path class="sun" d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5m-2.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/>
@@ -257,7 +264,7 @@ async function articlePage(lang, article, guide) {
   } : source ? renderMarkdown(source, lang) : { html: '', headings: [] };
   const shallowest = Math.min(...headings.map(({ level }) => Number(level[1])));
   const toc = headings.length ? `<aside class="toc" aria-label="${t.toc}">
-    <button class="toc-toggle" type="button" aria-controls="toc-nav" aria-expanded="true" aria-label="${t.collapseToc}" data-expand="${t.expandToc}" data-collapse="${t.collapseToc}" hidden><span class="toc-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.toc}</span></button>
+    <button class="toc-toggle" type="button" aria-controls="toc-nav" aria-expanded="true" aria-label="${t.collapseToc}" data-expand="${t.expandToc}" data-collapse="${t.collapseToc}"><span class="toc-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.toc}</span></button>
     <nav class="toc-nav" id="toc-nav" aria-label="${t.toc}">${headings.map(({ id, text, level }) => `<a style="--depth:${Math.min(3, Number(level[1]) - shallowest)}" href="#${esc(id)}">${esc(text)}</a>`).join('')}</nav>
   </aside>` : '';
   const prose = a.guides ? addGuideLinks(t, article, html, a.guides) : html;
@@ -294,6 +301,8 @@ await mkdir(dist, { recursive: true });
 for (const asset of ['styles.css', 'main.js', 'favicon.png']) {
   await copyFile(new URL(`site/${asset}`, root), new URL(asset, dist));
 }
+await versionAsset('styles.css');
+await versionAsset('main.js');
 for (const dir of ['paper-images', 'guide-images']) {
   await cp(new URL(`knowledge-base/${dir}/`, root), new URL(`${dir}/`, dist), { recursive: true });
 }

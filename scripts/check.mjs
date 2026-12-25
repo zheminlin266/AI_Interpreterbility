@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -187,7 +188,28 @@ for (const [lang, locale] of Object.entries(locales)) {
     if (article?.original) assert.ok(html.includes(`href="${article.original}"`) && html.includes(article.author), path);
   }
 }
+const stylesCss = await readFile(new URL('styles.css', dist), 'utf8');
+const mainJs = await readFile(new URL('main.js', dist), 'utf8');
+const stylesHash = createHash('sha256').update(await readFile(new URL('styles.css', dist))).digest('hex').slice(0, 8);
+const mainHash = createHash('sha256').update(await readFile(new URL('main.js', dist))).digest('hex').slice(0, 8);
+
+assert.match(stylesCss, /--motion-fast:\s*150ms;/, 'styles.css must define --motion-fast token');
+assert.match(stylesCss, /--ease-out:\s*[^;]+;/, 'styles.css must define --ease-out token');
+assert.match(stylesCss, /scrollbar-gutter:\s*stable;/, 'styles.css must set scrollbar-gutter: stable');
+assert.match(stylesCss, /:root:not\(\[data-js\]\)\s*:is\(\.theme,\s*\.toc-toggle\)\s*\{\s*display:\s*none;\s*\}/, 'styles.css must hide JS-only controls when JS is off');
+assert.match(stylesCss, /\.language-button,\s*\.theme\s*\{\s*width:\s*2\.5rem;\s*flex:\s*none;\s*padding:\s*0;\s*\}/, 'styles.css must keep .language-button and .theme geometry symmetric');
+assert.match(stylesCss, /:root\[data-theme-switching\]\s*\*/, 'styles.css must suppress transitions during theme switch');
+assert.match(stylesCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*scroll-behavior:\s*auto;[\s\S]*animation:\s*none\s*!important;[\s\S]*transition:\s*none\s*!important;/, 'styles.css must enforce a single global prefers-reduced-motion: reduce policy');
+assert.doesNotMatch(stylesCss, /prefers-reduced-motion:\s*no-preference/, 'styles.css must not split motion across no-preference and reduce blocks');
+assert.doesNotMatch(stylesCss, /\.article-layout--annotated\s+\.toc-nav\s*\{[^}]*(?:^|[\s;{])max-height:/m, 'annotated TOC must use --toc-max-height so collapse is never overridden');
+assert.match(stylesCss, /\.toc\s*\{[^}]*left:\s*var\(--gutter\);[^}]*width:\s*calc\(50%\s*-\s*var\(--measure\)\s*\/\s*2\s*-\s*2\s*\*\s*var\(--gutter\)\);/, '.toc must fill the available left whitespace');
+assert.match(mainJs, /root\.dataset\.js\s*=\s*''/, 'main.js must mark data-js synchronously');
+assert.match(mainJs, /root\.dataset\.themeSwitching\s*=\s*''/, 'main.js must suppress transitions during theme toggle');
+
 for (const [path, html] of pages) {
+  assert.ok(html.includes(`<link rel="stylesheet" href="/styles.css?v=${stylesHash}">`), `${path}: missing cache-busted styles.css`);
+  assert.ok(html.includes(`<script src="/main.js?v=${mainHash}"></script>`), `${path}: missing cache-busted main.js`);
+  assert.doesNotMatch(html, /<button class="(?:theme|toc-toggle)"[^>]*\bhidden\b/, `${path}: JS-revealed buttons must not rely on static hidden attribute (avoids CLS)`);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length, `${path}: duplicate IDs`);
   for (const [, link] of html.matchAll(/\b(?:href|src)="([/#][^"]*)"/g)) {
